@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>PECOSA 2026 · DRTC Puno</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Firebase (base de datos compartida en la nube, gratuita) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style>
+:root{
+  --rojo:#C8102E;
+  --rojo-dark:#8F0B21;
+  --azul:#1B6B8F;
+  --dorado:#C9A227;
+  --crema:#F7F4EC;
+  --crema-linea:#E8E1CF;
+  --grafito:#26241F;
+  --grafito-suave:#5C574C;
+  --blanco:#FFFFFF;
+  --sombra:0 8px 24px rgba(38,36,31,0.10);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--crema);color:var(--grafito);font-family:'Public Sans',sans-serif;}
+h1,h2,h3{font-family:'Fraunces',serif;margin:0;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+
+/* ---------- Franja textil (greca andina) ---------- */
+.greca{
+  height:14px;
+  background-image:
+    linear-gradient(45deg, var(--rojo) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--rojo) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--dorado) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--dorado) 75%);
+  background-size:14px 14px;
+  background-position:0 0, 0 0, 7px 7px, 7px 7px;
+  background-color: var(--azul);
+}
+
+/* ---------- Header ---------- */
+header{
+  background:linear-gradient(135deg, var(--rojo) 0%, var(--rojo-dark) 100%);
+  color:var(--blanco);
+  padding:2.2rem 2rem 1.6rem;
+  position:relative;
+  overflow:hidden;
+}
+header::after{
+  content:"";
+  position:absolute; right:-60px; bottom:-80px;
+  width:260px;height:260px;border-radius:50%;
+  background:rgba(255,255,255,0.06);
+}
+.header-inner{max-width:1180px;margin:0 auto;position:relative;z-index:1;}
+.eyebrow{
+  text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;
+  font-weight:600;color:rgba(255,255,255,0.82);margin-bottom:.5rem;
+}
+header h1{font-size:2.6rem;font-weight:700;line-height:1.05;}
+header h1 em{font-style:italic;color:var(--dorado);}
+header p.sub{margin-top:.6rem;font-size:1.02rem;color:rgba(255,255,255,0.88);max-width:640px;}
+
+.wrap{max-width:1180px;margin:0 auto;padding:2.4rem 2rem 4rem;}
+
+/* ---------- Layout principal ---------- */
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:1.6rem;align-items:start;}
+@media (max-width:880px){.grid{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--blanco);
+  border-radius:14px;
+  box-shadow:var(--sombra);
+  padding:1.8rem 1.9rem;
+  border:1px solid var(--crema-linea);
+}
+.card h2{font-size:1.3rem;font-weight:600;margin-bottom:.2rem;}
+.card .card-sub{color:var(--grafito-suave);font-size:.88rem;margin-bottom:1.3rem;}
+
+label{
+  display:block;font-size:.78rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--grafito-suave);margin-bottom:.3rem;
+}
+input[type=text], input[type=date], input[type=number], input[type=password]{
+  width:100%;padding:.62rem .7rem;border-radius:8px;border:1.5px solid var(--crema-linea);
+  font-family:'Public Sans',sans-serif;font-size:.95rem;background:var(--crema);
+  color:var(--grafito);transition:border-color .15s, background .15s;
+}
+input:focus{outline:none;border-color:var(--azul);background:var(--blanco);}
+.field{margin-bottom:1.1rem;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media (max-width:520px){.field-row{grid-template-columns:1fr;}}
+
+.articulos-title{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:1.4rem 0 .7rem;
+}
+.articulos-title h3{font-size:.95rem;font-weight:600;color:var(--grafito);}
+.art-row{
+  display:grid;grid-template-columns:1fr 100px 34px;gap:.6rem;align-items:center;margin-bottom:.55rem;
+}
+.btn-icon{
+  width:34px;height:34px;border-radius:8px;border:1.5px solid var(--crema-linea);
+  background:var(--crema);color:var(--rojo);font-size:1.1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;line-height:1;
+}
+.btn-icon:hover{border-color:var(--rojo);}
+.btn-add{
+  border:1.5px dashed var(--azul);color:var(--azul);background:transparent;
+  border-radius:8px;padding:.5rem .9rem;font-size:.85rem;font-weight:600;cursor:pointer;
+  width:100%;margin-top:.2rem;
+}
+.btn-add:hover{background:rgba(27,107,143,0.06);}
+
+.btn-primary{
+  margin-top:1.5rem;width:100%;padding:.85rem 1rem;border:none;border-radius:9px;
+  background:var(--rojo);color:var(--blanco);font-weight:700;font-size:.98rem;
+  cursor:pointer;letter-spacing:.01em;transition:background .15s, transform .05s;
+}
+.btn-primary:hover{background:var(--rojo-dark);}
+.btn-primary:active{transform:scale(.99);}
+.msg{font-size:.83rem;margin-top:.6rem;font-weight:600;min-height:1.1em;}
+.msg.err{color:var(--rojo-dark);}
+.msg.ok{color:#1f7a4d;}
+
+/* ---------- Resumen / Totales ---------- */
+.total-badge{
+  background:var(--grafito);color:var(--blanco);border-radius:10px;padding:1rem 1.2rem;
+  display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.1rem;
+}
+.total-badge .num{font-family:'Fraunces',serif;font-size:2.1rem;font-weight:700;color:var(--dorado);}
+.total-badge .lbl{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.8);}
+
+table{width:100%;border-collapse:collapse;font-size:.88rem;}
+th{
+  text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--grafito-suave);padding:.5rem .4rem;border-bottom:2px solid var(--crema-linea);
+}
+td{padding:.55rem .4rem;border-bottom:1px solid var(--crema-linea);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+.qty{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--azul);}
+.empty-state{
+  text-align:center;padding:2rem 1rem;color:var(--grafito-suave);font-size:.9rem;
+}
+
+/* ---------- Historial de pecosas ---------- */
+.historial{margin-top:1.8rem;}
+.historial h2{font-size:1.35rem;margin-bottom:.2rem;}
+.tabla-wrap{overflow-x:auto;border-radius:14px;box-shadow:var(--sombra);border:1px solid var(--crema-linea);}
+.tabla-wrap table{background:var(--blanco);min-width:760px;}
+.pec-numero{font-family:'IBM Plex Mono',monospace;color:var(--rojo-dark);font-weight:700;}
+.chip{
+  display:inline-block;background:var(--crema);border:1px solid var(--crema-linea);
+  border-radius:20px;padding:.15rem .6rem;font-size:.76rem;margin:.1rem .25rem .1rem 0;
+}
+.row-actions{display:flex;gap:.4rem;}
+.row-actions button{
+  border:none;background:none;cursor:pointer;font-size:.78rem;font-weight:600;
+  padding:.2rem .4rem;border-radius:6px;
+}
+.row-actions .ver{color:var(--azul);}
+.row-actions .del{color:var(--rojo);}
+.row-actions button:hover{background:var(--crema);}
+.detalle-row td{background:var(--crema);}
+.detalle-lista{display:flex;flex-wrap:wrap;gap:.4rem;}
+
+.loading-line{color:var(--grafito-suave);font-size:.85rem;padding:1rem 0;}
+footer{text-align:center;padding:2rem 1rem 3rem;color:var(--grafito-suave);font-size:.78rem;}
+
+/* ---------- Login ---------- */
+.login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg, var(--rojo) 0%, var(--rojo-dark) 100%);
+  padding:1.5rem;
+}
+.login-card{
+  background:var(--blanco);border-radius:16px;box-shadow:var(--sombra);
+  padding:2.2rem 2rem;width:100%;max-width:380px;
+}
+.login-card .eyebrow-login{
+  text-transform:uppercase;letter-spacing:.12em;font-size:.7rem;font-weight:600;
+  color:var(--grafito-suave);margin-bottom:.3rem;
+}
+.login-card h2{font-size:1.5rem;margin-bottom:.2rem;}
+.login-card .card-sub{color:var(--grafito-suave);font-size:.85rem;margin-bottom:1.4rem;}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<!-- ======================= PANTALLA DE LOGIN ======================= -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="eyebrow-login">DRTC Puno · Acceso restringido</div>
+    <h2>PECOSA <em style="color:var(--rojo)">2026</em></h2>
+    <div class="card-sub">Ingresa tus credenciales para continuar.</div>
+    <div class="field">
+      <label for="loginUser">Usuario</label>
+      <input type="text" id="loginUser" placeholder="Usuario" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="loginPass">Contraseña</label>
+      <input type="password" id="loginPass" placeholder="Contraseña" autocomplete="current-password">
+    </div>
+    <button type="button" class="btn-primary" id="btnLogin">Ingresar</button>
+    <div id="loginMsg" class="msg err"></div>
+  </div>
+</div>
+
+<!-- ======================= CONTENIDO DE LA APP ======================= -->
+<div id="appContent" class="hidden">
+
+<header>
+  <div class="header-inner">
+    <div class="eyebrow">Dirección Regional de Transportes y Comunicaciones · Puno</div>
+    <h1>PECOSA <em>2026</em></h1>
+    <p class="sub">Sistema de registro de Pedido - Comprobante de Salida (PECOSA). Registra la localidad, el destinatario, la fecha y los artículos entregados, y consulta la sumatoria total del inventario despachado.</p>
+  </div>
+</header>
+<div class="greca"></div>
+
+<div class="wrap">
+  <div class="grid">
+
+    <!-- FORMULARIO -->
+    <div class="card">
+      <h2>Registrar nueva PECOSA</h2>
+      <div class="card-sub">Completa los datos de la entrega. Los cambios se guardan automáticamente para toda la oficina.</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="localidad">Localidad</label>
+          <input type="text" id="localidad" placeholder="Ej. Ilave, Juliaca, Azángaro...">
+        </div>
+        <div class="field">
+          <label for="fecha">Fecha</label>
+          <input type="date" id="fecha">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="entregadoA">Se entrega a</label>
+        <input type="text" id="entregadoA" placeholder="Nombre completo del responsable / área">
+      </div>
+
+      <div class="articulos-title">
+        <h3>Artículos solicitados</h3>
+      </div>
+      <div id="articulosContainer"></div>
+      <button type="button" class="btn-add" id="btnAgregarArticulo">+ Agregar artículo</button>
+      <datalist id="catalogoArticulos"></datalist>
+
+      <button type="button" class="btn-primary" id="btnGuardar">Registrar PECOSA</button>
+      <div id="formMsg" class="msg"></div>
+    </div>
+
+    <!-- RESUMEN / SUMATORIA -->
+    <div class="card">
+      <h2>Sumatoria general</h2>
+      <div class="card-sub">Total acumulado de artículos en todas las PECOSAs registradas.</div>
+      <div class="total-badge">
+        <div>
+          <div class="lbl">Unidades despachadas</div>
+          <div class="num" id="totalGeneral">0</div>
+        </div>
+        <div style="text-align:right">
+          <div class="lbl">PECOSAs registradas</div>
+          <div class="num" id="totalPecosas" style="font-size:1.4rem;color:var(--dorado);">0</div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Artículo</th><th style="text-align:right">Cantidad</th></tr></thead>
+        <tbody id="resumenBody"></tbody>
+      </table>
+      <div id="resumenVacio" class="empty-state" style="display:none;">Aún no hay artículos registrados.</div>
+    </div>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div class="historial">
+    <h2>PECOSAs registradas</h2>
+    <div class="card-sub" style="margin-bottom:1rem;">Historial completo de entregas. Toca "Ver" para revisar los artículos de cada registro.</div>
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>N° PECOSA</th>
+            <th>Localidad</th>
+            <th>Se entrega a</th>
+            <th>Fecha</th>
+            <th>Artículos</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="historialBody">
+          <tr><td colspan="7" class="loading-line">Cargando registros...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer>Dirección Regional de Transportes y Comunicaciones — Puno · PECOSA 2026</footer>
+
+</div><!-- /appContent -->
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN DE FIREBASE
+   Reemplaza estos valores con los de TU propio proyecto Firebase.
+   Instrucciones: ver el mensaje de Claude / README que acompaña este archivo.
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBp9ItXBPw8GKbETREGm1JfOHMj9wFqVoc",
+  authDomain: "drtc-46607.firebaseapp.com",
+  projectId: "drtc-46607",
+  storageBucket: "drtc-46607.firebasestorage.app",
+  messagingSenderId: "47795480441",
+  appId: "1:47795480441:web:0ba86d2cc6837882da71a8"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+const USUARIO_VALIDO = "telecomunicaciones";
+const PASS_VALIDA = "juan2026";
+
+function mostrarApp() {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appContent").classList.remove("hidden");
+  iniciarApp();
+}
+
+document.getElementById("btnLogin").addEventListener("click", intentarLogin);
+document.getElementById("loginPass").addEventListener("keydown", e => {
+  if (e.key === "Enter") intentarLogin();
+});
+
+function intentarLogin() {
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value;
+  const msg = document.getElementById("loginMsg");
+  if (u === USUARIO_VALIDO && p === PASS_VALIDA) {
+    sessionStorage.setItem("pecosaAuthOk", "1");
+    msg.textContent = "";
+    mostrarApp();
+  } else {
+    msg.textContent = "Usuario o contraseña incorrectos.";
+  }
+}
+
+// Si ya inició sesión antes en esta pestaña/navegador, entra directo
+if (sessionStorage.getItem("pecosaAuthOk") === "1") {
+  mostrarApp();
+}
+
+/* ============================================================
+   APP PRINCIPAL (PECOSA)
+   ============================================================ */
+let articuloIdCounter = 0;
+let pecosas = []; // {id, numero, localidad, entregadoA, fecha, articulos:[{nombre,cantidad}]}
+const expandedIds = new Set();
+let appIniciado = false;
+
+const CATALOGO_KEY = "catalogo_articulos";
+const CATALOGO_BASE = [
+  "Papel bond A4", "Papel bond A3", "Cartucho de tinta negra", "Cartucho de tinta color",
+  "Tóner para impresora", "Lapiceros", "Lápices", "Folder manila", "Cinta adhesiva",
+  "Grapadora", "Grapas", "Clips", "Chalecos de seguridad", "Cascos de protección",
+  "Conos de señalización vial", "Cintas de seguridad", "Señales viales metálicas",
+  "Combustible (galones)", "Aceite para motor", "Llantas", "Baterías",
+  "Extintores", "Botiquín de primeros auxilios", "Guantes de protección",
+  "Mascarillas", "Alcohol en gel", "Escobas", "Detergente", "Papel higiénico",
+  "Focos / luminarias", "Cable eléctrico", "Pintura para señalización", "Uniformes"
+];
+let catalogo = new Set(CATALOGO_BASE);
+
+function iniciarApp() {
+  if (appIniciado) return;
+  appIniciado = true;
+  document.getElementById("fecha").valueAsDate = new Date();
+  nuevaFilaArticulo();
+  document.getElementById("btnAgregarArticulo").addEventListener("click", () => nuevaFilaArticulo());
+  document.getElementById("btnGuardar").addEventListener("click", guardarPecosa);
+  cargarCatalogo();
+  iniciarListenerPecosas();
+}
+
+function renderCatalogo() {
+  const dl = document.getElementById("catalogoArticulos");
+  dl.innerHTML = Array.from(catalogo).sort((a, b) => a.localeCompare(b))
+    .map(nombre => `<option value="${escapeAttr(nombre)}">`).join("");
+}
+
+async function cargarCatalogo() {
+  try {
+    const doc = await db.collection("config").doc(CATALOGO_KEY).get();
+    if (doc.exists) {
+      const guardados = doc.data().articulos || [];
+      guardados.forEach(n => catalogo.add(n));
+    }
+  } catch (e) {
+    console.error("No se pudo cargar el catálogo:", e);
+  }
+  renderCatalogo();
+}
+
+async function agregarAlCatalogo(nombres) {
+  let huboNuevo = false;
+  nombres.forEach(n => {
+    if (n && !catalogo.has(n)) { catalogo.add(n); huboNuevo = true; }
+  });
+  if (huboNuevo) {
+    renderCatalogo();
+    try {
+      await db.collection("config").doc(CATALOGO_KEY).set({ articulos: Array.from(catalogo) });
+    } catch (e) {
+      console.error("No se pudo actualizar el catálogo:", e);
+    }
+  }
+}
+
+function nuevaFilaArticulo(nombre = "", cantidad = "") {
+  const id = "art_" + (articuloIdCounter++);
+  const div = document.createElement("div");
+  div.className = "art-row";
+  div.dataset.rowId = id;
+  div.innerHTML = `
+    <input type="text" class="art-nombre" list="catalogoArticulos" placeholder="Nombre del artículo" value="${escapeAttr(nombre)}">
+    <input type="number" class="art-cantidad" min="0" placeholder="Cant." value="${escapeAttr(cantidad)}">
+    <button type="button" class="btn-icon" title="Quitar artículo">&times;</button>
+  `;
+  div.querySelector(".btn-icon").addEventListener("click", () => {
+    if (document.querySelectorAll(".art-row").length > 1) {
+      div.remove();
+    } else {
+      div.querySelector(".art-nombre").value = "";
+      div.querySelector(".art-cantidad").value = "";
+    }
+  });
+  document.getElementById("articulosContainer").appendChild(div);
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/"/g, "&quot;");
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function mostrarMensaje(texto, tipo) {
+  const el = document.getElementById("formMsg");
+  el.textContent = texto;
+  el.className = "msg " + tipo;
+  if (tipo === "ok") setTimeout(() => { el.textContent = ""; el.className = "msg"; }, 3500);
+}
+
+async function guardarPecosa() {
+  const localidad = document.getElementById("localidad").value.trim();
+  const entregadoA = document.getElementById("entregadoA").value.trim();
+  const fecha = document.getElementById("fecha").value;
+
+  const filas = Array.from(document.querySelectorAll(".art-row"));
+  const articulos = filas.map(f => ({
+    nombre: f.querySelector(".art-nombre").value.trim(),
+    cantidad: parseInt(f.querySelector(".art-cantidad").value, 10)
+  })).filter(a => a.nombre && !isNaN(a.cantidad) && a.cantidad > 0);
+
+  if (!localidad || !entregadoA || !fecha) {
+    mostrarMensaje("Completa localidad, destinatario y fecha.", "err");
+    return;
+  }
+  if (articulos.length === 0) {
+    mostrarMensaje("Agrega al menos un artículo con cantidad válida.", "err");
+    return;
+  }
+
+  const maxNumero = pecosas.reduce((max, p) => Math.max(max, p.numero || 0), 0);
+  const numero = maxNumero + 1;
+  const id = "pecosa_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+
+  const nueva = { id, numero, localidad, entregadoA, fecha, articulos, createdAt: Date.now() };
+
+  try {
+    await db.collection("pecosas").doc(id).set(nueva);
+    agregarAlCatalogo(articulos.map(a => a.nombre));
+    limpiarFormulario();
+    mostrarMensaje("PECOSA N° " + String(numero).padStart(3, "0") + "-2026 registrada correctamente.", "ok");
+  } catch (e) {
+    console.error(e);
+    mostrarMensaje("No se pudo guardar. Verifica tu conexión e inténtalo de nuevo.", "err");
+  }
+}
+
+function limpiarFormulario() {
+  document.getElementById("localidad").value = "";
+  document.getElementById("entregadoA").value = "";
+  document.getElementById("fecha").valueAsDate = new Date();
+  document.getElementById("articulosContainer").innerHTML = "";
+  nuevaFilaArticulo();
+}
+
+async function eliminarPecosa(id) {
+  if (!confirm("¿Eliminar este registro de PECOSA? Esta acción no se puede deshacer.")) return;
+  try {
+    await db.collection("pecosas").doc(id).delete();
+    expandedIds.delete(id);
+  } catch (e) {
+    console.error(e);
+    alert("No se pudo eliminar el registro.");
+  }
+}
+
+function formatearFecha(f) {
+  if (!f) return "-";
+  const [y, m, d] = f.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function renderResumen() {
+  const totales = {};
+  let totalGeneral = 0;
+  pecosas.forEach(p => {
+    p.articulos.forEach(a => {
+      const key = a.nombre.trim();
+      totales[key] = (totales[key] || 0) + a.cantidad;
+      totalGeneral += a.cantidad;
+    });
+  });
+
+  const tbody = document.getElementById("resumenBody");
+  const entries = Object.entries(totales).sort((a, b) => b[1] - a[1]);
+  tbody.innerHTML = entries.map(([nombre, cant]) => `
+    <tr><td>${escapeHtml(nombre)}</td><td style="text-align:right" class="qty">${cant}</td></tr>
+  `).join("");
+
+  document.getElementById("resumenVacio").style.display = entries.length === 0 ? "block" : "none";
+  document.getElementById("totalGeneral").textContent = totalGeneral;
+  document.getElementById("totalPecosas").textContent = pecosas.length;
+}
+
+function renderHistorial() {
+  const tbody = document.getElementById("historialBody");
+  if (pecosas.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Todavía no registraste ninguna PECOSA. Usa el formulario para crear la primera.</td></tr>`;
+    return;
+  }
+  const ordenadas = [...pecosas].sort((a, b) => (b.numero || 0) - (a.numero || 0));
+  tbody.innerHTML = ordenadas.map(p => {
+    const totalItem = p.articulos.reduce((s, a) => s + a.cantidad, 0);
+    const expandido = expandedIds.has(p.id);
+    let filas = `
+      <tr data-id="${p.id}">
+        <td class="pec-numero">N° ${String(p.numero).padStart(3, "0")}-2026</td>
+        <td>${escapeHtml(p.localidad)}</td>
+        <td>${escapeHtml(p.entregadoA)}</td>
+        <td class="mono">${formatearFecha(p.fecha)}</td>
+        <td>${p.articulos.length}</td>
+        <td class="qty">${totalItem}</td>
+        <td>
+          <div class="row-actions">
+            <button class="ver" data-action="ver" data-id="${p.id}">${expandido ? "Ocultar" : "Ver"}</button>
+            <button class="del" data-action="del" data-id="${p.id}">Eliminar</button>
+          </div>
+        </td>
+      </tr>`;
+    if (expandido) {
+      filas += `
+      <tr class="detalle-row">
+        <td colspan="7">
+          <div class="detalle-lista">
+            ${p.articulos.map(a => `<span class="chip">${escapeHtml(a.nombre)} — <strong>${a.cantidad}</strong></span>`).join("")}
+          </div>
+        </td>
+      </tr>`;
+    }
+    return filas;
+  }).join("");
+
+  tbody.querySelectorAll("button[data-action]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      if (btn.dataset.action === "ver") {
+        if (expandedIds.has(id)) expandedIds.delete(id); else expandedIds.add(id);
+        renderHistorial();
+      } else if (btn.dataset.action === "del") {
+        eliminarPecosa(id);
+      }
+    });
+  });
+}
+
+function renderTodo() {
+  renderResumen();
+  renderHistorial();
+}
+
+// Escucha en tiempo real: si alguien registra o borra una PECOSA desde
+// otro dispositivo, esta pantalla se actualiza sola, sin recargar.
+function iniciarListenerPecosas() {
+  db.collection("pecosas").onSnapshot(snapshot => {
+    pecosas = snapshot.docs.map(d => d.data());
+    renderTodo();
+  }, e => {
+    console.error("Error escuchando cambios:", e);
+    document.getElementById("historialBody").innerHTML =
+      `<tr><td colspan="7" class="empty-state">No se pudo conectar con la base de datos. Revisa la configuración de Firebase.</td></tr>`;
+  });
+}
+</script>
+</body>
+</html>
